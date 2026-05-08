@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>每日复盘</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf7f8;
+    --surface: #ffffff;
+    --surface-2: #f5eff1;
+    --border: #ecdde2;
+    --border-hover: #d9c0c9;
+    --text-primary: #2a1f23;
+    --text-secondary: #8c6b74;
+    --text-tertiary: #bfa0aa;
+    --pink: #b87a8a;
+    --pink-light: #c99aa6;
+    --pink-dim: #f7edf0;
+    --pink-mid: #9e6070;
+    --radius: 10px;
+    --radius-lg: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Serif SC', serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    line-height: 1.7;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    min-height: 100vh;
+  }
+
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 2.5rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+
+  .logo {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text-primary);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .logo-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--pink);
+    margin-right: 8px;
+    vertical-align: middle;
+    margin-bottom: 2px;
+  }
+
+  .logo-sub {
+    font-size: 11px;
+    color: var(--text-tertiary);
+    font-family: 'DM Mono', monospace;
+    font-weight: 400;
+    letter-spacing: 0.07em;
+    padding-left: 14px;
+  }
+
+  .nav { display: flex; flex-direction: column; gap: 3px; }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--text-secondary);
+    transition: all 0.15s;
+    border: none;
+    background: none;
+    font-family: 'Noto Serif SC', serif;
+    text-align: left;
+    width: 100%;
+    letter-spacing: 0.02em;
+  }
+
+  .nav-item:hover { background: var(--surface-2); color: var(--text-primary); }
+  .nav-item.active { background: var(--pink-dim); color: var(--pink-mid); font-weight: 500; }
+
+  .nav-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--border-hover);
+    flex-shrink: 0;
+    transition: background 0.15s;
+  }
+
+  .nav-item.active .nav-dot { background: var(--pink); }
+
+  .sidebar-footer {
+    margin-top: auto;
+    font-size: 11px;
+    color: var(--text-tertiary);
+    font-family: 'DM Mono', monospace;
+    line-height: 1.8;
+  }
+
+  .main { padding: 3rem 4rem; max-width: 760px; }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .page-header { margin-bottom: 2.5rem; }
+
+  .page-title {
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 5px;
+  }
+
+  .page-sub {
+    font-size: 12px;
+    color: var(--text-tertiary);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.04em;
+  }
+
+  .form-group { margin-bottom: 1.75rem; }
+
+  .form-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-tertiary);
+    margin-bottom: 8px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-family: 'DM Mono', monospace;
+  }
+
+  textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    font-size: 14px;
+    font-family: 'Noto Serif SC', serif;
+    color: var(--text-primary);
+    background: var(--surface);
+    resize: none;
+    line-height: 1.75;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    outline: none;
+  }
+
+  textarea:focus {
+    border-color: var(--pink-light);
+    box-shadow: 0 0 0 3px rgba(184, 122, 138, 0.08);
+  }
+
+  textarea::placeholder { color: var(--text-tertiary); }
+
+  .mood-grid { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .mood-chip {
+    padding: 7px 18px;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    font-size: 13px;
+    cursor: pointer;
+    background: var(--surface);
+    color: var(--text-secondary);
+    font-family: 'Noto Serif SC', serif;
+    transition: all 0.15s;
+  }
+
+  .mood-chip:hover { border-color: var(--border-hover); color: var(--text-primary); }
+  .mood-chip.selected { background: var(--pink-dim); border-color: var(--pink-light); color: var(--pink-mid); font-weight: 500; }
+
+  .btn-row { display: flex; gap: 12px; margin-top: 2rem; }
+
+  .btn {
+    padding: 11px 24px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    cursor: pointer;
+    font-family: 'Noto Serif SC', serif;
+    transition: all 0.15s;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-secondary);
+    letter-spacing: 0.02em;
+  }
+
+  .btn:hover { background: var(--surface-2); color: var(--text-primary); border-color: var(--border-hover); }
+  .btn:active { transform: scale(0.98); }
+
+  .btn-main {
+    background: var(--pink);
+    color: #fff;
+    border-color: var(--pink);
+    font-weight: 500;
+    flex: 1;
+  }
+
+  .btn-main:hover { background: var(--pink-mid); border-color: var(--pink-mid); color: #fff; }
+
+  .records-list { display: flex; flex-direction: column; gap: 14px; }
+
+  .record-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    transition: border-color 0.15s;
+  }
+
+  .record-card:hover { border-color: var(--border-hover); }
+
+  .record-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .record-date {
+    font-size: 11px;
+    color: var(--text-tertiary);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.04em;
+  }
+
+  .record-mood-badge {
+    font-size: 11px;
+    padding: 3px 12px;
+    border-radius: 99px;
+    background: var(--surface-2);
+    color: var(--text-secondary);
+    font-family: 'DM Mono', monospace;
+    border: 1px solid var(--border);
+  }
+
+  .record-work {
+    font-size: 14px;
+    color: var(--text-primary);
+    line-height: 1.75;
+    margin-bottom: 8px;
+    white-space: pre-wrap;
+  }
+
+  .record-feeling {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    white-space: pre-wrap;
+  }
+
+  .ai-summary {
+    background: var(--pink-dim);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.85;
+    white-space: pre-wrap;
+    margin-top: 14px;
+    border-left: 2px solid var(--pink-light);
+  }
+
+  .ai-label {
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    color: var(--pink);
+    margin-bottom: 8px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 2rem;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--pink);
+    display: block;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--text-tertiary);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.04em;
+    margin-top: 4px;
+  }
+
+  .week-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .week-summary-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    font-size: 14px;
+    line-height: 1.9;
+    color: var(--text-primary);
+    white-space: pre-wrap;
+    min-height: 220px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--text-tertiary);
+    font-size: 13px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.04em;
+  }
+
+  .loading-text {
+    color: var(--pink);
+    font-size: 13px;
+    font-family: 'DM Mono', monospace;
+    animation: pulse 1.4s infinite;
+  }
+
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: var(--pink);
+    color: #fff;
+    padding: 11px 20px;
+    border-radius: var(--radius);
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all 0.2s;
+    pointer-events: none;
+    z-index: 100;
+    letter-spacing: 0.04em;
+  }
+
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--border-hover); }
+
+  @media (max-width: 768px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { position: relative; height: auto; flex-direction: row; flex-wrap: wrap; padding: 1rem 1.25rem; gap: 1rem; }
+    .sidebar-footer { display: none; }
+    .main { padding: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="logo">
+      <div><span class="logo-dot"></span>每日复盘</div>
+      <div class="logo-sub">daily review</div>
+    </div>
+    <nav class="nav">
+      <button class="nav-item active" onclick="showPage('record', this)">
+        <span class="nav-dot"></span> 今日记录
+      </button>
+      <button class="nav-item" onclick="showPage('history', this)">
+        <span class="nav-dot"></span> 历史记录
+      </button>
+      <button class="nav-item" onclick="showPage('weekly', this)">
+        <span class="nav-dot"></span> 周总结
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      数据存储在本地<br>
+      仅你自己可见
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <div class="page active" id="page-record">
+      <div class="page-header">
+        <div class="page-title">今日记录</div>
+        <div class="page-sub" id="today-display"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">今天做了什么</label>
+        <textarea id="work-input" rows="5" placeholder="简单写几句就行，比如：开了需求会议，整理了金融客户的 PRD，下午对接了开发同学确认技术方案..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">遇到什么问题 / 今天的感受</label>
+        <textarea id="feeling-input" rows="3" placeholder="比如：有个需求被改了三遍很烦，或者今天效率还不错..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">今日状态</label>
+        <div class="mood-grid">
+          <button class="mood-chip" onclick="selectMood(this,'很好')">很好</button>
+          <button class="mood-chip" onclick="selectMood(this,'还行')">还行</button>
+          <button class="mood-chip" onclick="selectMood(this,'一般')">一般</button>
+          <button class="mood-chip" onclick="selectMood(this,'有点累')">有点累</button>
+          <button class="mood-chip" onclick="selectMood(this,'很烦')">很烦</button>
+          <button class="mood-chip" onclick="selectMood(this,'很丧')">很丧</button>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn" onclick="saveOnly()">仅保存</button>
+        <button class="btn btn-main" onclick="saveAndAnalyze()">保存并生成 AI 复盘</button>
+      </div>
+    </div>
+
+    <div class="page" id="page-history">
+      <div class="page-header">
+        <div class="page-title">历史记录</div>
+        <div class="page-sub">你每一天的沉淀</div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card">
+          <span class="stat-num" id="stat-days">0</span>
+          <div class="stat-label">累计天数</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num" id="stat-streak">0</span>
+          <div class="stat-label">连续打卡</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num" id="stat-ai">0</span>
+          <div class="stat-label">AI 复盘次数</div>
+        </div>
+      </div>
+      <div class="records-list" id="records-list"></div>
+    </div>
+
+    <div class="page" id="page-weekly">
+      <div class="page-header">
+        <div class="page-title">周总结</div>
+        <div class="page-sub">每周一次的整体回顾</div>
+      </div>
+      <div class="week-controls">
+        <span style="font-size:12px;color:var(--text-tertiary);font-family:'DM Mono',monospace;">基于最近 7 条记录生成</span>
+        <button class="btn btn-main" style="flex:0;padding:10px 20px;" onclick="generateWeekly()">生成本周总结</button>
+      </div>
+      <div class="week-summary-box" id="weekly-box">
+        <div class="empty-state">点击上方按钮生成本周总结</div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'daily_review_v2';
+let selectedMood = '';
+
+function getTodayKey() { return new Date().toISOString().slice(0,10); }
+function getTodayDisplay() {
+  return new Date().toLocaleDateString('zh-CN', { year:'numeric', month:'long', day:'numeric', weekday:'long' });
+}
+
+document.getElementById('today-display').textContent = getTodayDisplay();
+
+function getRecords() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+  catch(e) { return []; }
+}
+function setRecords(r) { localStorage.setItem(STORAGE_KEY, JSON.stringify(r)); }
+
+function showPage(name, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  el.classList.add('active');
+  if(name === 'history') renderHistory();
+}
+
+function selectMood(el, mood) {
+  document.querySelectorAll('.mood-chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedMood = mood;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function clearForm() {
+  document.getElementById('work-input').value = '';
+  document.getElementById('feeling-input').value = '';
+  document.querySelectorAll('.mood-chip').forEach(c => c.classList.remove('selected'));
+  selectedMood = '';
+}
+
+// 调用自己的 Netlify Function，而不是直接调用 Anthropic
+async function callAI(messages) {
+  const res = await fetch('/.netlify/functions/claude', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ messages }),
+  });
+  const data = await res.json();
+  return data.content?.find(c => c.type === 'text')?.text || '生成失败，请重试';
+}
+
+function saveOnly() {
+  const work = document.getElementById('work-input').value.trim();
+  if(!work) { showToast('至少写一下今天做了什么'); return; }
+  const records = getRecords();
+  const idx = records.findIndex(r => r.date === getTodayKey());
+  const record = {
+    date: getTodayKey(), dateStr: getTodayDisplay(),
+    work, feeling: document.getElementById('feeling-input').value.trim(),
+    mood: selectedMood || '—',
+    summary: idx >= 0 ? records[idx].summary : ''
+  };
+  if(idx >= 0) records[idx] = record; else records.unshift(record);
+  setRecords(records);
+  clearForm();
+  showToast('已保存');
+}
+
+async function saveAndAnalyze() {
+  const work = document.getElementById('work-input').value.trim();
+  const feeling = document.getElementById('feeling-input').value.trim();
+  if(!work) { showToast('至少写一下今天做了什么'); return; }
+
+  const records = getRecords();
+  const record = {
+    date: getTodayKey(), dateStr: getTodayDisplay(),
+    work, feeling, mood: selectedMood || '—', summary: 'loading'
+  };
+  const idx = records.findIndex(r => r.date === getTodayKey());
+  if(idx >= 0) records[idx] = record; else records.unshift(record);
+  setRecords(records);
+  clearForm();
+
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-history').classList.add('active');
+  document.querySelectorAll('.nav-item')[1].classList.add('active');
+  renderHistory();
+  showToast('AI 复盘生成中...');
+
+  try {
+    const summary = await callAI([{
+      role: 'user',
+      content: `你是一个产品经理成长教练，风格温和、务实、有洞察力。
+
+用户今天的工作记录：
+工作内容：${work}
+感受/问题：${feeling || '未填写'}
+今日状态：${selectedMood || '未填写'}
+
+请生成一段简洁的复盘总结，包含三个部分，直接用以下格式输出，不要用markdown，不要加多余说明：
+
+今日产出：（一句话概括做了什么，突出价值）
+值得注意：（1-2条，可以是问题、收获、或需要跟进的点）
+明日建议：（一个具体可执行的小动作）
+
+总字数控制在120字以内，语气像朋友聊天，不要太正式。`
+    }]);
+    const recs = getRecords();
+    const i = recs.findIndex(r => r.date === getTodayKey());
+    if(i >= 0) { recs[i].summary = summary; setRecords(recs); }
+    renderHistory();
+    showToast('AI 复盘已生成');
+  } catch(e) {
+    const recs = getRecords();
+    const i = recs.findIndex(r => r.date === getTodayKey());
+    if(i >= 0) { recs[i].summary = '生成失败，请重试'; setRecords(recs); }
+    renderHistory();
+    showToast('生成失败，请重试');
+  }
+}
+
+function renderHistory() {
+  const records = getRecords();
+  const list = document.getElementById('records-list');
+  const aiCount = records.filter(r => r.summary && r.summary !== 'loading' && !r.summary.includes('失败')).length;
+  document.getElementById('stat-days').textContent = records.length;
+  document.getElementById('stat-ai').textContent = aiCount;
+
+  let streak = 0;
+  const today = new Date(); today.setHours(0,0,0,0);
+  for(let i = 0; i < records.length; i++) {
+    const d = new Date(records[i].date); d.setHours(0,0,0,0);
+    const diff = Math.round((today - d) / (1000*60*60*24));
+    if(diff === i) streak++; else break;
+  }
+  document.getElementById('stat-streak').textContent = streak;
+
+  if(!records.length) {
+    list.innerHTML = `<div class="empty-state">还没有记录，去填写今天的复盘吧</div>`;
+    return;
+  }
+
+  list.innerHTML = records.map(r => `
+    <div class="record-card">
+      <div class="record-top">
+        <span class="record-date">${r.dateStr}</span>
+        <span class="record-mood-badge">${r.mood}</span>
+      </div>
+      <div class="record-work">${escapeHtml(r.work)}</div>
+      ${r.feeling ? `<div class="record-feeling" style="margin-top:8px;">${escapeHtml(r.feeling)}</div>` : ''}
+      ${r.summary ? `
+        <div class="ai-summary">
+          <div class="ai-label">AI 复盘</div>
+          ${r.summary === 'loading'
+            ? '<span class="loading-text">正在生成中...</span>'
+            : escapeHtml(r.summary)}
+        </div>` : ''}
+    </div>
+  `).join('');
+}
+
+async function generateWeekly() {
+  const records = getRecords();
+  if(!records.length) { showToast('还没有记录'); return; }
+  const box = document.getElementById('weekly-box');
+  box.innerHTML = '<span class="loading-text">正在生成周总结...</span>';
+  const recent = records.slice(0, 7);
+  const text = recent.map(r =>
+    `${r.date}（${r.mood}）：${r.work}${r.feeling ? '\n感受：' + r.feeling : ''}`
+  ).join('\n\n');
+  try {
+    const summary = await callAI([{
+      role: 'user',
+      content: `你是一个产品经理成长教练。以下是用户最近的工作记录：
+
+${text}
+
+请从以下四个维度做周总结，直接输出内容，不要用markdown格式，每个维度之间空一行：
+
+本周产出：（总结这周做了哪些有价值的事）
+成长收获：（从这周的经历中学到或沉淀了什么）
+需要改进：（坦诚指出1-2个可以做得更好的地方）
+下周重点：（给出1-2个具体的行动建议）
+
+语气温和鼓励，字数控制在200字以内。`
+    }]);
+    box.innerHTML = escapeHtml(summary);
+    showToast('周总结已生成');
+  } catch(e) {
+    box.innerHTML = '<span style="color:var(--text-tertiary)">生成失败，请检查网络后重试</span>';
+  }
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+</script>
+</body>
+</html>
